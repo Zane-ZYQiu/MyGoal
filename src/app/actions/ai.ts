@@ -1,0 +1,301 @@
+"use server";
+
+import { generateObject, generateText } from "ai";
+import { db } from "@/db";
+import { projects, tasks, aiPlans } from "@/db/schema";
+import { eq } from "drizzle-orm";
+import { nanoid } from "nanoid";
+import { revalidatePath } from "next/cache";
+import { AiGeneratedPlanSchema } from "@/lib/ai/schemas";
+import { buildSystemPrompt } from "@/lib/ai/prompts";
+import { getModel, type ModelId } from "@/lib/ai/providers";
+import type { AiGeneratedPlan, AiTask } from "@/lib/ai/schemas";
+import { z } from "zod";
+
+/**
+ * Normalize a loosely-shaped task object into our strict AiTask schema.
+ * Models often use slightly different field names.
+ */
+function normalizeTask(raw: Record<string, unknown>): AiTask | null {
+  try {
+    const title = (raw.title as string) || "";
+    if (!title) return null;
+
+    // Accept scheduledDate, date, or day_date
+    const scheduledDate =
+      (raw.scheduledDate as string) ||
+      (raw.date as string) ||
+      (raw.scheduled_date as string) ||
+      "";
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(scheduledDate)) return null;
+
+    const priority = ["low", "medium", "high"].includes(raw.priority as string)
+      ? (raw.priority as "low" | "medium" | "high")
+      : "medium";
+
+    const isRecurring =
+      typeof raw.isRecurring === "boolean"
+        ? raw.isRecurring
+        : raw.is_recurring === true;
+
+    const description =
+      (raw.description as string) || (raw.details as string) || undefined;
+
+    const result: AiTask = {
+      title,
+      description,
+      scheduledDate,
+      priority,
+      isRecurring,
+    };
+
+    // Handle recurrence rule if present
+    const rr =
+      (raw.recurrenceRule as Record<string, unknown>) ||
+      (raw.recurrence_rule as Record<string, unknown>);
+    if (rr && isRecurring) {
+      const pattern = ["daily", "weekly", "custom"].includes(rr.pattern as string)
+        ? (rr.pattern as "daily" | "weekly" | "custom")
+        : "daily";
+      result.recurrenceRule = {
+        pattern,
+        daysOfWeek: Array.isArray(rr.daysOfWeek || rr.days_of_week)
+          ? ((rr.daysOfWeek || rr.days_of_week) as number[])
+          : undefined,
+        interval: typeof rr.interval === "number" ? rr.interval : undefined,
+        endDate: typeof rr.endDate === "string" ? rr.endDate : undefined,
+      };
+    }
+
+    return result;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Parse a loosely-shaped JSON response into a valid AiGeneratedPlan.
+ */
+function normalizePlan(raw: Record<string, unknown>): AiGeneratedPlan {
+  const projectName =
+    (raw.projectName as string) ||
+    (raw.project_name as string) ||
+    (raw.name as string) ||
+    "Untitled Plan";
+
+  const projectDescription =
+    (raw.projectDescription as string) ||
+    (raw.project_description as string) ||
+    (raw.description as string) ||
+    "";
+
+  const projectColor =
+    (raw.projectColor as string) ||
+    (raw.project_color as string) ||
+    (raw.color as string) ||
+    "#6366f1";
+
+  const projectIcon =
+    (raw.projectIcon as string) ||
+    (raw.project_icon as string) ||
+    (raw.icon as string) ||
+    "🎯";
+
+  const summary =
+    (raw.summary as string) ||
+    (raw.plan_summary as string) ||
+    "";
+
+  // Flatten tasks - some models nest tasks under days/phases
+  let rawTasks: Record<string, unknown>[] = [];
+
+  if (Array.isArray(raw.tasks)) {
+    for (const item of raw.tasks) {
+      if (typeof item === "object" && item !== null) {
+        const obj = item as Record<string, unknown>;
+        // If item has nested subtasks/tasks array, flatten
+        if (Array.isArray(obj.subtasks)) {
+          for (const sub of obj.subtasks) {
+            if (typeof sub === "object" && sub !== null) {
+              // Inherit date from parent if subtask lacks one
+              const subObj = sub as Record<string, unknown>;
+              if (!subObj.scheduledDate && !subObj.date && (obj.scheduledDate || obj.date)) {
+                subObj.scheduledDate = obj.scheduledDate || obj.date;
+              }
+              rawTasks.push(subObj);
+            }
+          }
+        } else if (Array.isArray(obj.tasks)) {
+          for (const sub of obj.tasks) {
+            if (typeof sub === "object" && sub !== null) {
+              const subObj = sub as Record<string, unknown>;
+              if (!subObj.scheduledDate && !subObj.date && (obj.scheduledDate || obj.date)) {
+                subObj.scheduledDate = obj.scheduledDate || obj.date;
+              }
+              rawTasks.push(subObj);
+            }
+          }
+        } else {
+          rawTasks.push(obj);
+        }
+      }
+    }
+  }
+
+  const normalizedTasks = rawTasks
+    .map(normalizeTask)
+    .filter((t): t is AiTask => t !== null);
+
+  if (normalizedTasks.length === 0) {
+    throw new Error("AI response contained no valid tasks. Please try again.");
+  }
+
+  return {
+    projectName,
+    projectDescription,
+    projectColor,
+    projectIcon,
+    tasks: normalizedTasks,
+    summary,
+  };
+}
+
+/**
+ * Extract JSON from text that might contain markdown fences or preamble.
+ */
+function extractJson(text: string): Record<string, unknown> {
+  let s = text.trim();
+
+  // Remove markdown code fences
+  const fenceMatch = s.match(/```(?:json)?\s*([\s\S]*?)```/);
+  if (fenceMatch) s = fenceMatch[1].trim();
+
+  // Find the first { and last } for safety
+  const start = s.indexOf("{");
+  const end = s.lastIndexOf("}");
+  if (start !== -1 && end !== -1 && end > start) {
+    s = s.slice(start, end + 1);
+  }
+
+  return JSON.parse(s);
+}
+
+const schemaJson = JSON.stringify(z.toJSONSchema(AiGeneratedPlanSchema), null, 2);
+
+export async function generatePlan(userPrompt: string, modelId: ModelId) {
+  const existingProjects = await db.query.projects.findMany({
+    where: eq(projects.status, "active"),
+  });
+
+  const systemPrompt = buildSystemPrompt(existingProjects);
+
+  // Strategy 1: Try generateObject (structured output, works best with Gemini/GLM)
+  try {
+    const { object } = await generateObject({
+      model: getModel(modelId),
+      schema: AiGeneratedPlanSchema,
+      system: systemPrompt,
+      prompt: userPrompt,
+    });
+    return object;
+  } catch {
+    // Strategy 2: Fall back to generateText + JSON parse + normalization
+    const jsonPrompt = `${userPrompt}
+
+CRITICAL: You must respond with ONLY a raw JSON object (no markdown, no code fences, no explanation).
+The JSON must use these EXACT field names at the top level:
+- projectName (string)
+- projectDescription (string)
+- projectColor (hex string like "#6366f1")
+- projectIcon (single emoji)
+- summary (string)
+- tasks (array of objects)
+
+Each task object must have these EXACT field names:
+- title (string)
+- description (string, optional)
+- scheduledDate (string, YYYY-MM-DD format)
+- priority ("low" | "medium" | "high")
+- isRecurring (boolean)
+- recurrenceRule (optional object with: pattern, daysOfWeek, interval, endDate)
+
+Full JSON Schema for reference:
+${schemaJson}`;
+
+    const { text } = await generateText({
+      model: getModel(modelId),
+      system:
+        systemPrompt +
+        "\n\nIMPORTANT: Always respond with ONLY a raw JSON object. No markdown, no code fences, no text before or after the JSON.",
+      prompt: jsonPrompt,
+    });
+
+    const parsed = extractJson(text);
+
+    // First try strict Zod parse
+    const strict = AiGeneratedPlanSchema.safeParse(parsed);
+    if (strict.success) {
+      return strict.data;
+    }
+
+    // Otherwise use lenient normalization
+    return normalizePlan(parsed);
+  }
+}
+
+export async function acceptPlan(
+  plan: AiGeneratedPlan,
+  userPrompt: string,
+  model: string
+) {
+  const now = new Date();
+  const projectId = nanoid();
+  const planId = nanoid();
+
+  await db.insert(projects).values({
+    id: projectId,
+    name: plan.projectName,
+    description: plan.projectDescription,
+    color: plan.projectColor,
+    icon: plan.projectIcon,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  await db.insert(aiPlans).values({
+    id: planId,
+    projectId,
+    prompt: userPrompt,
+    model,
+    rawResponse: JSON.stringify(plan),
+    taskCount: plan.tasks.length,
+    createdAt: now,
+  });
+
+  for (let i = 0; i < plan.tasks.length; i++) {
+    const task = plan.tasks[i];
+    await db.insert(tasks).values({
+      id: nanoid(),
+      projectId,
+      title: task.title,
+      description: task.description || null,
+      scheduledDate: task.scheduledDate,
+      priority: task.priority,
+      isRecurring: task.isRecurring,
+      recurrenceRule: task.recurrenceRule
+        ? JSON.stringify(task.recurrenceRule)
+        : null,
+      sortOrder: i,
+      source: "ai_generated",
+      aiPlanId: planId,
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
+
+  revalidatePath("/");
+  revalidatePath("/projects");
+  revalidatePath("/calendar");
+
+  return { projectId };
+}

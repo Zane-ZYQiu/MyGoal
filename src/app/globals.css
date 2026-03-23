@@ -128,3 +128,38 @@
     @apply font-sans;
   }
 }
+
+/* FullCalendar overrides */
+.fc {
+  --fc-border-color: var(--border);
+  --fc-today-bg-color: oklch(0.97 0 0);
+  --fc-page-bg-color: transparent;
+}
+
+.fc .fc-button-primary {
+  background-color: var(--primary);
+  border-color: var(--primary);
+}
+
+.fc .fc-button-primary:not(:disabled).fc-button-active,
+.fc .fc-button-primary:not(:disabled):active {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  opacity: 0.8;
+}
+
+.fc .fc-daygrid-day-number {
+  font-size: 0.875rem;
+  padding: 4px 8px;
+}
+
+.fc .fc-event {
+  border-radius: 4px;
+  font-size: 0.75rem;
+  padding: 1px 4px;
+}
+
+.fc .fc-col-header-cell-cushion {
+  font-size: 0.8rem;
+  font-weight: 500;
+}

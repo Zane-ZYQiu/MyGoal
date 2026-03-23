@@ -1,0 +1,42 @@
+import { getProjectsWithTasks } from "@/app/actions/projects";
+import { ProjectCard } from "@/components/projects/project-card";
+import { CreateProjectDialog } from "@/components/projects/create-project-dialog";
+import { FolderKanban } from "lucide-react";
+
+export default async function ProjectsPage() {
+  const projects = await getProjectsWithTasks();
+
+  return (
+    <div className="p-6 space-y-6">
+      <div className="flex items-center justify-between gap-4 flex-wrap">
+        <div>
+          <h1 className="text-2xl font-bold">Projects</h1>
+          <p className="text-muted-foreground">
+            Manage your goals and track progress
+          </p>
+        </div>
+        <CreateProjectDialog />
+      </div>
+
+      {projects.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-20 text-center">
+          <FolderKanban className="h-12 w-12 text-muted-foreground/50 mb-4" />
+          <h3 className="text-lg font-medium">No projects yet</h3>
+          <p className="text-sm text-muted-foreground mt-1">
+            Create your first project or use AI to generate a goal plan
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {projects.map((project) => (
+            <ProjectCard
+              key={project.id}
+              project={project}
+              tasks={project.tasks}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
