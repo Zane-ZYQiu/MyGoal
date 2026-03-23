@@ -15,9 +15,8 @@ MyGoal is a personal goal-setting and planning tool that uses AI to turn any goa
 **Examples of what you can do:**
 
 - "Study for the IELTS exam for 60 days, aiming for a score of 8" — AI generates a full 60-day plan with specific daily tasks for listening, reading, writing, and speaking
-- "Read the Bible for 15 minutes every day for a month" — creates a recurring daily task
+- "30-day weight loss plan with diet and exercise" — AI creates a structured program with daily workout routines and meal guidelines
 - "Go to the bank tomorrow to fix my credit card" — a simple one-day task
-- "30-day eye care routine" — AI breaks it into daily exercises
 
 ### Features
 
@@ -40,7 +39,7 @@ MyGoal is a personal goal-setting and planning tool that uses AI to turn any goa
 
 ```bash
 # Clone the repo
-git clone https://github.com/Zane-ZYQiu/mygoal.git
+git clone https://github.com/Zane-ZYQiu/MyGoal.git
 cd mygoal
 
 # Install dependencies
@@ -103,9 +102,8 @@ MyGoal 是一款 AI 驱动的个人目标规划工具。它能将任何目标—
 **你可以这样使用：**
 
 - "用60天备考雅思，目标8分" — AI 自动生成60天的详细计划，包含听说读写的每日任务
-- "每天读15分钟圣经，持续一个月" — 创建每日循环任务
+- "30天减肥计划，包含饮食和运动" — AI 生成结构化方案，包含每日训练安排和饮食建议
 - "明天去银行处理信用卡问题" — 简单的单日任务
-- "30天护眼计划" — AI 将目标拆解为每日练习
 
 ### 功能特性
 
@@ -128,7 +126,7 @@ MyGoal 是一款 AI 驱动的个人目标规划工具。它能将任何目标—
 
 ```bash
 # 克隆仓库
-git clone https://github.com/Zane-ZYQiu/mygoal.git
+git clone https://github.com/Zane-ZYQiu/MyGoal.git
 cd mygoal
 
 # 安装依赖
