@@ -37,12 +37,13 @@ export async function getConfiguredModel(modelId: string) {
   const client = createOpenAI({
     apiKey,
     baseURL,
+    compatibility: "compatible",
     ...(customFetch
       ? { fetch: customFetch as unknown as typeof globalThis.fetch }
       : {}),
   });
 
-  return client(modelId);
+  return client.chat(modelId);
 }
 
 /**

@@ -160,7 +160,26 @@ function extractJson(text: string): Record<string, unknown> {
   if (start !== -1 && end !== -1 && end > start) {
     s = s.slice(start, end + 1);
   }
-  return JSON.parse(s);
+  // Remove common JSON issues from LLM output
+  s = s.replace(/,\s*([}\]])/g, "$1"); // trailing commas
+  s = s.replace(/\/\/[^\n]*/g, "");     // single-line comments
+  s = s.replace(/\/\*[\s\S]*?\*\//g, ""); // block comments
+  s = s.replace(/[\x00-\x1F\x7F]/g, (ch) =>
+    ch === "\n" || ch === "\r" || ch === "\t" ? ch : ""
+  ); // remove invalid control chars
+  try {
+    return JSON.parse(s);
+  } catch {
+    // Try to fix truncated JSON by closing open brackets/braces
+    let fixed = s;
+    const opens = (fixed.match(/\[/g) || []).length;
+    const closes = (fixed.match(/\]/g) || []).length;
+    const openBraces = (fixed.match(/\{/g) || []).length;
+    const closeBraces = (fixed.match(/\}/g) || []).length;
+    fixed += "]".repeat(Math.max(0, opens - closes));
+    fixed += "}".repeat(Math.max(0, openBraces - closeBraces));
+    return JSON.parse(fixed);
+  }
 }
 
 const schemaJson = JSON.stringify(z.toJSONSchema(AiGeneratedPlanSchema), null, 2);

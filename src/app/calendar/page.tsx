@@ -2,6 +2,7 @@ import { db } from "@/db";
 import { CalendarView } from "@/components/calendar/calendar-view";
 import { getProjects } from "@/app/actions/projects";
 import { CreateTaskDialog } from "@/components/tasks/create-task-dialog";
+import { CalendarExportButton } from "@/components/calendar/calendar-export-button";
 import { cookies } from "next/headers";
 import { getDictionary, t as tr } from "@/lib/i18n";
 
@@ -23,7 +24,10 @@ export default async function CalendarPage() {
           <h1 className="text-2xl font-bold">{t("calendar.title")}</h1>
           <p className="text-muted-foreground">{t("calendar.subtitle")}</p>
         </div>
-        <CreateTaskDialog projects={allProjects} />
+        <div className="flex items-center gap-2">
+          <CalendarExportButton projects={allProjects} />
+          <CreateTaskDialog projects={allProjects} />
+        </div>
       </div>
       <CalendarView tasks={allTasks} projects={allProjects} />
     </div>
