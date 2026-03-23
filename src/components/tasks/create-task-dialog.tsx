@@ -22,6 +22,7 @@ import { Plus } from "lucide-react";
 import { createTask } from "@/app/actions/tasks";
 import type { Project } from "@/types";
 import { format } from "date-fns";
+import { useTranslations } from "@/lib/i18n/context";
 
 export function CreateTaskDialog({
   projects,
@@ -34,6 +35,7 @@ export function CreateTaskDialog({
   defaultDate?: string;
   trigger?: React.ReactNode;
 }) {
+  const t = useTranslations();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -71,81 +73,81 @@ export function CreateTaskDialog({
         {trigger || (
           <Button variant="outline" size="sm">
             <Plus className="mr-2 h-4 w-4" />
-            Add Task
+            {t("createTask.addTask")}
           </Button>
         )}
       </span>
       <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Create Task</DialogTitle>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="task-title">Title</Label>
-            <Input
-              id="task-title"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g., Practice listening for 30 minutes"
-              required
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="task-desc">Description</Label>
-            <Textarea
-              id="task-desc"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Additional details..."
-              rows={2}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label>Project</Label>
-            <Select value={projectId} onValueChange={(v) => v && setProjectId(v)}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select project" />
-              </SelectTrigger>
-              <SelectContent>
-                {projects.map((p) => (
-                  <SelectItem key={p.id} value={p.id}>
-                    {p.icon} {p.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("createTask.title")}</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="task-date">Date</Label>
+              <Label htmlFor="task-title">{t("createTask.titleLabel")}</Label>
               <Input
-                id="task-date"
-                type="date"
-                value={scheduledDate}
-                onChange={(e) => setScheduledDate(e.target.value)}
+                id="task-title"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder={t("createTask.titlePlaceholder")}
+                required
               />
             </div>
             <div className="space-y-2">
-              <Label>Priority</Label>
-              <Select value={priority} onValueChange={(v) => v && setPriority(v as "low" | "medium" | "high")}>
+              <Label htmlFor="task-desc">{t("createTask.descriptionLabel")}</Label>
+              <Textarea
+                id="task-desc"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder={t("createTask.descriptionPlaceholder")}
+                rows={2}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>{t("createTask.projectLabel")}</Label>
+              <Select value={projectId} onValueChange={(v) => v && setProjectId(v)}>
                 <SelectTrigger>
-                  <SelectValue />
+                  <SelectValue placeholder={t("createTask.selectProject")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="low">Low</SelectItem>
-                  <SelectItem value="medium">Medium</SelectItem>
-                  <SelectItem value="high">High</SelectItem>
+                  {projects.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>
+                      {p.icon} {p.name}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
-          </div>
-          <Button type="submit" className="w-full" disabled={loading || !projectId}>
-            {loading ? "Creating..." : "Create Task"}
-          </Button>
-        </form>
-      </DialogContent>
-    </Dialog>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="task-date">{t("createTask.dateLabel")}</Label>
+                <Input
+                  id="task-date"
+                  type="date"
+                  value={scheduledDate}
+                  onChange={(e) => setScheduledDate(e.target.value)}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>{t("createTask.priorityLabel")}</Label>
+                <Select value={priority} onValueChange={(v) => v && setPriority(v as "low" | "medium" | "high")}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="low">{t("priority.low")}</SelectItem>
+                    <SelectItem value="medium">{t("priority.medium")}</SelectItem>
+                    <SelectItem value="high">{t("priority.high")}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <Button type="submit" className="w-full" disabled={loading || !projectId}>
+              {loading ? t("createTask.creating") : t("createTask.create")}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

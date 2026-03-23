@@ -6,6 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Check, RefreshCw, X, Loader2 } from "lucide-react";
 import type { AiGeneratedPlan } from "@/lib/ai/schemas";
+import { useTranslations, useLocale } from "@/lib/i18n/context";
 
 const priorityColors = {
   low: "bg-slate-100 text-slate-700",
@@ -26,7 +27,10 @@ export function AiPlanPreview({
   onCancel: () => void;
   accepting: boolean;
 }) {
-  // Group tasks by date for display
+  const t = useTranslations();
+  const locale = useLocale();
+  const dateLocale = locale === "zh" ? "zh-CN" : "en-US";
+
   const tasksByDate = new Map<string, typeof plan.tasks>();
   for (const task of plan.tasks) {
     const existing = tasksByDate.get(task.scheduledDate) || [];
@@ -37,7 +41,6 @@ export function AiPlanPreview({
 
   return (
     <div className="space-y-4">
-      {/* Plan header */}
       <Card>
         <CardContent className="pt-4">
           <div className="flex items-center gap-3 mb-2">
@@ -56,21 +59,24 @@ export function AiPlanPreview({
           <Separator className="my-3" />
           <p className="text-sm">{plan.summary}</p>
           <div className="flex gap-2 mt-3">
-            <Badge variant="secondary">{plan.tasks.length} tasks</Badge>
-            <Badge variant="secondary">{sortedDates.length} days</Badge>
-            {plan.tasks.some((t) => t.isRecurring) && (
-              <Badge variant="outline">Has recurring tasks</Badge>
+            <Badge variant="secondary">
+              {plan.tasks.length} {t("planPreview.tasks")}
+            </Badge>
+            <Badge variant="secondary">
+              {sortedDates.length} {t("planPreview.days")}
+            </Badge>
+            {plan.tasks.some((tk) => tk.isRecurring) && (
+              <Badge variant="outline">{t("planPreview.hasRecurring")}</Badge>
             )}
           </div>
         </CardContent>
       </Card>
 
-      {/* Task list preview */}
       <div className="max-h-[40vh] overflow-y-auto space-y-4 pr-1">
         {sortedDates.map((date) => (
           <div key={date}>
             <h4 className="text-xs font-medium text-muted-foreground mb-2 sticky top-0 bg-background py-1">
-              {new Date(date + "T00:00:00").toLocaleDateString("en-US", {
+              {new Date(date + "T00:00:00").toLocaleDateString(dateLocale, {
                 weekday: "short",
                 month: "short",
                 day: "numeric",
@@ -96,11 +102,11 @@ export function AiPlanPreview({
                       variant="outline"
                       className={`text-xs ${priorityColors[task.priority]}`}
                     >
-                      {task.priority}
+                      {t(`priority.${task.priority}`)}
                     </Badge>
                     {task.isRecurring && (
                       <Badge variant="secondary" className="text-xs">
-                        Recurring
+                        {t("planPreview.recurring")}
                       </Badge>
                     )}
                   </div>
@@ -111,18 +117,17 @@ export function AiPlanPreview({
         ))}
       </div>
 
-      {/* Action buttons */}
       <div className="flex gap-2 pt-2">
         <Button onClick={onAccept} disabled={accepting} className="flex-1 gap-2">
           {accepting ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              Saving...
+              {t("planPreview.saving")}
             </>
           ) : (
             <>
               <Check className="h-4 w-4" />
-              Accept Plan
+              {t("planPreview.acceptPlan")}
             </>
           )}
         </Button>

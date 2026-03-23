@@ -69,6 +69,12 @@ export const taskCompletions = sqliteTable("task_completions", {
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
 });
 
+export const settings = sqliteTable("settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+});
+
 // Relations
 export const projectsRelations = relations(projects, ({ many }) => ({
   tasks: many(tasks),

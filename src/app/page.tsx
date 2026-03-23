@@ -2,6 +2,10 @@ import { db } from "@/db";
 import { projects, tasks } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { format } from "date-fns";
+import { zhCN, enUS } from "date-fns/locale";
+import { cookies } from "next/headers";
+import { getDictionary, t as tr } from "@/lib/i18n";
+import { getSettings } from "@/app/actions/settings";
 import { TaskCard } from "@/components/tasks/task-card";
 import { AiGoalInput } from "@/components/ai/ai-goal-input";
 import { CreateTaskDialog } from "@/components/tasks/create-task-dialog";
@@ -17,6 +21,15 @@ import {
 import Link from "next/link";
 
 export default async function DashboardPage() {
+  const cookieStore = await cookies();
+  const locale = cookieStore.get("locale")?.value || "en";
+  const dict = getDictionary(locale);
+  const t = (key: string) => tr(dict, key);
+  const dateFnsLocale = locale === "zh" ? zhCN : enUS;
+
+  const settings = await getSettings();
+  const defaultModel = settings.customModel || settings.defaultModel;
+
   const today = format(new Date(), "yyyy-MM-dd");
 
   const allProjects = await db.query.projects.findMany({
@@ -30,8 +43,8 @@ export default async function DashboardPage() {
 
   const allTasks = await db.query.tasks.findMany();
   const totalTasks = allTasks.length;
-  const completedTasks = allTasks.filter((t) => t.status === "done").length;
-  const pendingToday = todayTasks.filter((t) => t.status !== "done").length;
+  const completedTasks = allTasks.filter((tk) => tk.status === "done").length;
+  const pendingToday = todayTasks.filter((tk) => tk.status !== "done").length;
 
   const projectMap = new Map(allProjects.map((p) => [p.id, p]));
 
@@ -39,14 +52,14 @@ export default async function DashboardPage() {
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-bold">Dashboard</h1>
+          <h1 className="text-2xl font-bold">{t("dashboard.title")}</h1>
           <p className="text-muted-foreground">
-            {format(new Date(), "EEEE, MMMM d, yyyy")}
+            {format(new Date(), "EEEE, MMMM d, yyyy", { locale: dateFnsLocale })}
           </p>
         </div>
         <div className="flex gap-2 shrink-0">
           <CreateTaskDialog projects={allProjects} defaultDate={today} />
-          <AiGoalInput />
+          <AiGoalInput defaultModel={defaultModel} />
         </div>
       </div>
 
@@ -58,7 +71,7 @@ export default async function DashboardPage() {
               <FolderKanban className="h-8 w-8 text-primary" />
               <div>
                 <p className="text-2xl font-bold">{allProjects.length}</p>
-                <p className="text-xs text-muted-foreground">Active Projects</p>
+                <p className="text-xs text-muted-foreground">{t("dashboard.activeProjects")}</p>
               </div>
             </div>
           </CardContent>
@@ -69,7 +82,7 @@ export default async function DashboardPage() {
               <Target className="h-8 w-8 text-orange-500" />
               <div>
                 <p className="text-2xl font-bold">{pendingToday}</p>
-                <p className="text-xs text-muted-foreground">Due Today</p>
+                <p className="text-xs text-muted-foreground">{t("dashboard.dueToday")}</p>
               </div>
             </div>
           </CardContent>
@@ -80,7 +93,7 @@ export default async function DashboardPage() {
               <CheckCircle2 className="h-8 w-8 text-green-500" />
               <div>
                 <p className="text-2xl font-bold">{completedTasks}</p>
-                <p className="text-xs text-muted-foreground">Completed</p>
+                <p className="text-xs text-muted-foreground">{t("dashboard.completed")}</p>
               </div>
             </div>
           </CardContent>
@@ -91,7 +104,7 @@ export default async function DashboardPage() {
               <Clock className="h-8 w-8 text-blue-500" />
               <div>
                 <p className="text-2xl font-bold">{totalTasks}</p>
-                <p className="text-xs text-muted-foreground">Total Tasks</p>
+                <p className="text-xs text-muted-foreground">{t("dashboard.totalTasks")}</p>
               </div>
             </div>
           </CardContent>
@@ -100,21 +113,21 @@ export default async function DashboardPage() {
 
       {/* Today's Tasks */}
       <div>
-        <h2 className="text-lg font-semibold mb-3">Today&apos;s Tasks</h2>
+        <h2 className="text-lg font-semibold mb-3">{t("dashboard.todaysTasks")}</h2>
         {todayTasks.length === 0 ? (
           <Card>
             <CardContent className="flex flex-col items-center justify-center py-12 text-center">
               <Sparkles className="h-10 w-10 text-muted-foreground/50 mb-3" />
-              <h3 className="font-medium">No tasks for today</h3>
+              <h3 className="font-medium">{t("dashboard.noTasksTitle")}</h3>
               <p className="text-sm text-muted-foreground mt-1 mb-4">
-                Use the AI Goal Planner to create your first plan, or add a task
-                manually
+                {t("dashboard.noTasksDesc")}
               </p>
               <AiGoalInput
+                defaultModel={defaultModel}
                 trigger={
                   <Button variant="outline" className="gap-2">
                     <Sparkles className="h-4 w-4" />
-                    Create a plan with AI
+                    {t("dashboard.createWithAi")}
                   </Button>
                 }
               />
@@ -136,7 +149,7 @@ export default async function DashboardPage() {
       {/* Quick links */}
       {allProjects.length > 0 && (
         <div>
-          <h2 className="text-lg font-semibold mb-3">Your Projects</h2>
+          <h2 className="text-lg font-semibold mb-3">{t("dashboard.yourProjects")}</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {allProjects.slice(0, 6).map((project) => (
               <Link key={project.id} href={`/projects/${project.id}`}>

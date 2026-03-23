@@ -7,23 +7,27 @@ import {
   LayoutDashboard,
   FolderKanban,
   Calendar,
+  Settings,
   Sparkles,
 } from "lucide-react";
-
-const navItems = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/projects", label: "Projects", icon: FolderKanban },
-  { href: "/calendar", label: "Calendar", icon: Calendar },
-];
+import { useTranslations } from "@/lib/i18n/context";
 
 export function Sidebar() {
   const pathname = usePathname();
+  const t = useTranslations();
+
+  const navItems = [
+    { href: "/", label: t("sidebar.dashboard"), icon: LayoutDashboard },
+    { href: "/projects", label: t("sidebar.projects"), icon: FolderKanban },
+    { href: "/calendar", label: t("sidebar.calendar"), icon: Calendar },
+    { href: "/settings", label: t("sidebar.settings"), icon: Settings },
+  ];
 
   return (
     <aside className="flex h-screen w-60 flex-col border-r bg-muted/30">
       <div className="flex items-center gap-2 border-b px-6 py-4">
         <Sparkles className="h-6 w-6 text-primary" />
-        <h1 className="text-xl font-bold">MyGoal</h1>
+        <h1 className="text-xl font-bold">{t("sidebar.brand")}</h1>
       </div>
       <nav className="flex-1 space-y-1 px-3 py-4">
         {navItems.map((item) => {

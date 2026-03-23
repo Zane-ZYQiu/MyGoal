@@ -40,4 +40,5 @@ export const AI_MODELS = [
   },
 ] as const;
 
-export type ModelId = (typeof AI_MODELS)[number]["id"];
+/** Now a plain string alias so custom model names are accepted. */
+export type ModelId = string;

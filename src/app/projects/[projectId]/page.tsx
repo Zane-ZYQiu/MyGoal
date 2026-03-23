@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
+import { getDictionary, t as tr } from "@/lib/i18n";
 
 export default async function ProjectDetailPage({
   params,
@@ -14,16 +16,21 @@ export default async function ProjectDetailPage({
   params: Promise<{ projectId: string }>;
 }) {
   const { projectId } = await params;
+  const cookieStore = await cookies();
+  const locale = cookieStore.get("locale")?.value || "en";
+  const dict = getDictionary(locale);
+  const t = (key: string) => tr(dict, key);
+  const dateLocale = locale === "zh" ? "zh-CN" : "en-US";
+
   const project = await getProject(projectId);
   if (!project) notFound();
 
   const allProjects = await getProjects();
   const tasks = project.tasks || [];
   const total = tasks.length;
-  const done = tasks.filter((t) => t.status === "done").length;
+  const done = tasks.filter((tk) => tk.status === "done").length;
   const progress = total > 0 ? Math.round((done / total) * 100) : 0;
 
-  // Group tasks by date
   const tasksByDate = new Map<string, typeof tasks>();
   const unscheduled: typeof tasks = [];
   for (const task of tasks) {
@@ -66,8 +73,12 @@ export default async function ProjectDetailPage({
       <div className="space-y-2">
         <div className="flex justify-between text-sm">
           <div className="flex gap-2">
-            <Badge variant="secondary">{total} tasks</Badge>
-            <Badge variant="default">{done} completed</Badge>
+            <Badge variant="secondary">
+              {total} {t("projectDetail.tasks")}
+            </Badge>
+            <Badge variant="default">
+              {done} {t("projectDetail.completed")}
+            </Badge>
           </div>
           <span className="text-muted-foreground">{progress}%</span>
         </div>
@@ -85,16 +96,14 @@ export default async function ProjectDetailPage({
       {/* Tasks by date */}
       {tasks.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">
-          <p className="text-muted-foreground">
-            No tasks yet. Add tasks manually or use AI to generate a plan.
-          </p>
+          <p className="text-muted-foreground">{t("projectDetail.noTasks")}</p>
         </div>
       ) : (
         <div className="space-y-6">
           {sortedDates.map((date) => (
             <div key={date}>
               <h3 className="text-sm font-medium text-muted-foreground mb-2">
-                {new Date(date + "T00:00:00").toLocaleDateString("en-US", {
+                {new Date(date + "T00:00:00").toLocaleDateString(dateLocale, {
                   weekday: "long",
                   year: "numeric",
                   month: "long",
@@ -115,7 +124,7 @@ export default async function ProjectDetailPage({
           {unscheduled.length > 0 && (
             <div>
               <h3 className="text-sm font-medium text-muted-foreground mb-2">
-                Unscheduled
+                {t("projectDetail.unscheduled")}
               </h3>
               <div className="space-y-2">
                 {unscheduled.map((task) => (

@@ -1,11 +1,16 @@
 import { db } from "@/db";
-import { tasks, projects } from "@/db/schema";
-import { eq } from "drizzle-orm";
 import { CalendarView } from "@/components/calendar/calendar-view";
 import { getProjects } from "@/app/actions/projects";
 import { CreateTaskDialog } from "@/components/tasks/create-task-dialog";
+import { cookies } from "next/headers";
+import { getDictionary, t as tr } from "@/lib/i18n";
 
 export default async function CalendarPage() {
+  const cookieStore = await cookies();
+  const locale = cookieStore.get("locale")?.value || "en";
+  const dict = getDictionary(locale);
+  const t = (key: string) => tr(dict, key);
+
   const allTasks = await db.query.tasks.findMany({
     orderBy: (tasks, { asc }) => [asc(tasks.scheduledDate)],
   });
@@ -15,10 +20,8 @@ export default async function CalendarPage() {
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Calendar</h1>
-          <p className="text-muted-foreground">
-            View all your tasks across projects by date
-          </p>
+          <h1 className="text-2xl font-bold">{t("calendar.title")}</h1>
+          <p className="text-muted-foreground">{t("calendar.subtitle")}</p>
         </div>
         <CreateTaskDialog projects={allProjects} />
       </div>

@@ -14,6 +14,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { TaskCard } from "@/components/tasks/task-card";
+import { useTranslations, useLocale } from "@/lib/i18n/context";
 
 export function CalendarView({
   tasks,
@@ -22,10 +23,14 @@ export function CalendarView({
   tasks: Task[];
   projects: Project[];
 }) {
+  const t = useTranslations();
+  const locale = useLocale();
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
 
   const projectMap = new Map(projects.map((p) => [p.id, p]));
+  const dateLocale = locale === "zh" ? "zh-CN" : "en-US";
+  const fcLocale = locale === "zh" ? "zh-cn" : "en";
 
   const events = tasks.map((task) => {
     const project = projectMap.get(task.projectId);
@@ -58,7 +63,7 @@ export function CalendarView({
   );
 
   const selectedTasks = selectedDate
-    ? tasks.filter((t) => t.scheduledDate === selectedDate)
+    ? tasks.filter((tk) => tk.scheduledDate === selectedDate)
     : [];
 
   return (
@@ -67,6 +72,7 @@ export function CalendarView({
         <FullCalendar
           plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
           initialView="dayGridMonth"
+          locale={fcLocale}
           headerToolbar={{
             left: "prev,next today",
             center: "title",
@@ -86,7 +92,7 @@ export function CalendarView({
             <SheetTitle>
               {selectedDate &&
                 new Date(selectedDate + "T00:00:00").toLocaleDateString(
-                  "en-US",
+                  dateLocale,
                   {
                     weekday: "long",
                     year: "numeric",
@@ -99,7 +105,7 @@ export function CalendarView({
           <div className="mt-4 space-y-3">
             {selectedTasks.length === 0 ? (
               <p className="text-sm text-muted-foreground text-center py-8">
-                No tasks scheduled for this day
+                {t("calendar.noTasks")}
               </p>
             ) : (
               selectedTasks.map((task) => (

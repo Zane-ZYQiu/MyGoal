@@ -5,6 +5,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { updateTask } from "@/app/actions/tasks";
 import type { Task } from "@/types";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "@/lib/i18n/context";
 
 const priorityColors = {
   low: "bg-slate-100 text-slate-700",
@@ -21,6 +22,7 @@ export function TaskCard({
   projectColor?: string;
   showDate?: boolean;
 }) {
+  const t = useTranslations();
   const isDone = task.status === "done";
 
   async function handleToggle() {
@@ -61,7 +63,7 @@ export function TaskCard({
         )}
         <div className="flex items-center gap-2 mt-2">
           <Badge variant="outline" className={cn("text-xs", priorityColors[task.priority])}>
-            {task.priority}
+            {t(`priority.${task.priority}`)}
           </Badge>
           {showDate && task.scheduledDate && (
             <span className="text-xs text-muted-foreground">
@@ -70,7 +72,7 @@ export function TaskCard({
           )}
           {task.source === "ai_generated" && (
             <Badge variant="secondary" className="text-xs">
-              AI
+              {t("task.aiBadge")}
             </Badge>
           )}
         </div>

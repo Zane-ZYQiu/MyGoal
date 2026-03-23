@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { Project, Task } from "@/types";
+import { useTranslations } from "@/lib/i18n/context";
 
 export function ProjectCard({
   project,
@@ -12,9 +13,10 @@ export function ProjectCard({
   project: Project;
   tasks: Task[];
 }) {
+  const t = useTranslations();
   const total = tasks.length;
-  const done = tasks.filter((t) => t.status === "done").length;
-  const pending = tasks.filter((t) => t.status === "pending").length;
+  const done = tasks.filter((tk) => tk.status === "done").length;
+  const pending = tasks.filter((tk) => tk.status === "pending").length;
   const progress = total > 0 ? Math.round((done / total) * 100) : 0;
 
   return (
@@ -40,17 +42,23 @@ export function ProjectCard({
         <CardContent>
           <div className="space-y-3">
             <div className="flex gap-2">
-              <Badge variant="secondary">{total} tasks</Badge>
+              <Badge variant="secondary">
+                {total} {t("projectCard.tasks")}
+              </Badge>
               {pending > 0 && (
-                <Badge variant="outline">{pending} pending</Badge>
+                <Badge variant="outline">
+                  {pending} {t("projectCard.pending")}
+                </Badge>
               )}
               {done > 0 && (
-                <Badge variant="default">{done} done</Badge>
+                <Badge variant="default">
+                  {done} {t("projectCard.done")}
+                </Badge>
               )}
             </div>
             <div className="space-y-1">
               <div className="flex justify-between text-xs text-muted-foreground">
-                <span>Progress</span>
+                <span>{t("projectCard.progress")}</span>
                 <span>{progress}%</span>
               </div>
               <div className="h-2 rounded-full bg-muted">
