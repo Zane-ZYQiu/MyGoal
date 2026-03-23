@@ -37,7 +37,6 @@ export async function getConfiguredModel(modelId: string) {
   const client = createOpenAI({
     apiKey,
     baseURL,
-    compatibility: "compatible",
     ...(customFetch
       ? { fetch: customFetch as unknown as typeof globalThis.fetch }
       : {}),

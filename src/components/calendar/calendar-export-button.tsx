@@ -7,6 +7,9 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Download, Apple, ExternalLink } from "lucide-react";
@@ -158,8 +161,8 @@ export function CalendarExportButton({
               </p>
             </div>
             {projects.map((project) => (
-              <DropdownMenu key={project.id}>
-                <DropdownMenuTrigger className="w-full flex items-center gap-2 px-2 py-1.5 text-sm rounded-sm hover:bg-accent cursor-pointer outline-none">
+              <DropdownMenuSub key={project.id}>
+                <DropdownMenuSubTrigger className="gap-2">
                   <span
                     className="h-3 w-3 rounded-full shrink-0"
                     style={{ backgroundColor: project.color }}
@@ -167,8 +170,8 @@ export function CalendarExportButton({
                   <span className="truncate">
                     {project.icon} {project.name}
                   </span>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent side="left" className="w-56">
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent className="w-56">
                   <DropdownMenuItem
                     onClick={() => handleAppleCalendar(project.id)}
                     className="gap-2"
@@ -190,8 +193,8 @@ export function CalendarExportButton({
                     <Download className="h-4 w-4 shrink-0" />
                     {t("calendar.downloadIcs")}
                   </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
             ))}
           </>
         )}

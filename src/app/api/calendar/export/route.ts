@@ -17,8 +17,8 @@ function formatDateIcal(dateStr: string): string {
 }
 
 function nextDay(dateStr: string): string {
-  const d = new Date(dateStr + "T00:00:00");
-  d.setDate(d.getDate() + 1);
+  const d = new Date(dateStr + "T12:00:00Z"); // Use UTC noon to avoid timezone edge cases
+  d.setUTCDate(d.getUTCDate() + 1);
   return d.toISOString().slice(0, 10);
 }
 
