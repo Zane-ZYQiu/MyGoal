@@ -2,6 +2,8 @@ import { getProject } from "@/app/actions/projects";
 import { getProjects } from "@/app/actions/projects";
 import { TaskCard } from "@/components/tasks/task-card";
 import { CreateTaskDialog } from "@/components/tasks/create-task-dialog";
+import { EditProjectDialog } from "@/components/projects/edit-project-dialog";
+import { DeleteProjectDialog } from "@/components/projects/delete-project-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
@@ -66,7 +68,11 @@ export default async function ProjectDetailPage({
             <p className="text-muted-foreground mt-1">{project.description}</p>
           )}
         </div>
-        <CreateTaskDialog projects={allProjects} defaultProjectId={project.id} />
+        <div className="flex items-center gap-2">
+          <EditProjectDialog project={project} />
+          <DeleteProjectDialog projectId={project.id} redirectAfter />
+          <CreateTaskDialog projects={allProjects} defaultProjectId={project.id} />
+        </div>
       </div>
 
       {/* Progress bar */}

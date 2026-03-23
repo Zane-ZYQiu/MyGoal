@@ -3,6 +3,8 @@
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { updateTask } from "@/app/actions/tasks";
+import { EditTaskDialog } from "@/components/tasks/edit-task-dialog";
+import { DeleteTaskDialog } from "@/components/tasks/delete-task-dialog";
 import type { Task } from "@/types";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "@/lib/i18n/context";
@@ -34,7 +36,7 @@ export function TaskCard({
   return (
     <div
       className={cn(
-        "flex items-start gap-3 rounded-lg border p-3 transition-colors",
+        "group flex items-start gap-3 rounded-lg border p-3 transition-colors",
         isDone && "opacity-60"
       )}
       style={{
@@ -76,6 +78,10 @@ export function TaskCard({
             </Badge>
           )}
         </div>
+      </div>
+      <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+        <EditTaskDialog task={task} />
+        <DeleteTaskDialog taskId={task.id} />
       </div>
     </div>
   );

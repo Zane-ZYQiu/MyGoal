@@ -111,6 +111,24 @@
   "settings.saving": "保存中...",
   "settings.saved": "设置已保存！",
 
+  "editProject.title": "编辑项目",
+  "editProject.saving": "保存中...",
+  "editProject.save": "保存更改",
+
+  "deleteProject.title": "删除项目",
+  "deleteProject.confirm": "确定要删除此项目吗？项目中的所有任务也将被删除。此操作无法撤销。",
+  "deleteProject.deleting": "删除中...",
+  "deleteProject.delete": "删除项目",
+
+  "editTask.title": "编辑任务",
+  "editTask.saving": "保存中...",
+  "editTask.save": "保存更改",
+
+  "deleteTask.title": "删除任务",
+  "deleteTask.confirm": "确定要删除此任务吗？此操作无法撤销。",
+  "deleteTask.deleting": "删除中...",
+  "deleteTask.delete": "删除任务",
+
   "common.cancel": "取消",
   "common.save": "保存",
   "common.delete": "删除",

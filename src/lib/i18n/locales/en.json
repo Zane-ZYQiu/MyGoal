@@ -111,6 +111,24 @@
   "settings.saving": "Saving...",
   "settings.saved": "Settings saved!",
 
+  "editProject.title": "Edit Project",
+  "editProject.saving": "Saving...",
+  "editProject.save": "Save Changes",
+
+  "deleteProject.title": "Delete Project",
+  "deleteProject.confirm": "Are you sure you want to delete this project? All tasks in this project will also be deleted. This action cannot be undone.",
+  "deleteProject.deleting": "Deleting...",
+  "deleteProject.delete": "Delete Project",
+
+  "editTask.title": "Edit Task",
+  "editTask.saving": "Saving...",
+  "editTask.save": "Save Changes",
+
+  "deleteTask.title": "Delete Task",
+  "deleteTask.confirm": "Are you sure you want to delete this task? This action cannot be undone.",
+  "deleteTask.deleting": "Deleting...",
+  "deleteTask.delete": "Delete Task",
+
   "common.cancel": "Cancel",
   "common.save": "Save",
   "common.delete": "Delete",
