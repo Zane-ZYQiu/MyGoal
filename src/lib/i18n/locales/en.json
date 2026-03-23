@@ -80,6 +80,13 @@
   "calendar.title": "Calendar",
   "calendar.subtitle": "View all your tasks across projects by date",
   "calendar.noTasks": "No tasks scheduled for this day",
+  "calendar.export": "Export",
+  "calendar.exportDesc": "Sync your tasks to your favorite calendar app",
+  "calendar.exportAll": "All Tasks",
+  "calendar.exportByProject": "By Project",
+  "calendar.addToApple": "Add to Apple Calendar",
+  "calendar.addToGoogle": "Add to Google Calendar",
+  "calendar.downloadIcs": "Download .ics file",
 
   "projects.title": "Projects",
   "projects.subtitle": "Manage your goals and track progress",

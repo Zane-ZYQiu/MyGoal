@@ -42,7 +42,7 @@ export async function getConfiguredModel(modelId: string) {
       : {}),
   });
 
-  return client(modelId);
+  return client.chat(modelId);
 }
 
 /**
